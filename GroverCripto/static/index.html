@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Comparando a busca clássica com o algoritmo de Grover</title>
+    <link rel="stylesheet" href="/static/styles.css?v=20260321e" />
+  </head>
+  <body>
+    <div class="watermark watermark-course" aria-hidden="true">Introdução à Computação Quântica</div>
+    <div class="watermark watermark-name" aria-hidden="true">Anderson</div>
+    <div class="page-shell">
+      <header class="hero hud-frame">
+        <div class="hero-copy-block">
+          <div class="status-strip">
+            <span class="status-pill status-pill-live">online</span>
+            <span class="status-pill">busca clássica</span>
+            <span class="status-pill">grover + qiskit</span>
+          </div>
+          <p class="eyebrow">Painel de comparação criptográfica</p>
+          <h1>Comparando a busca clássica com o algoritmo de Grover</h1>
+          <p class="hero-copy">
+            A demonstração cifra uma frase com uma palavra válida da língua portuguesa
+            e acompanha a recuperação da chave em dois canais: varredura sequencial e
+            amplificação quântica com Grover.
+          </p>
+          <div class="hero-band">
+            <div class="band-chip">
+              <span>Pipeline</span>
+              <strong>validação, cifra, busca, comparação</strong>
+            </div>
+            <div class="band-chip">
+              <span>Objetivo</span>
+              <strong>evidenciar o ganho quadrático do Grover</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-telemetry">
+          <div class="hero-radar" aria-hidden="true">
+            <div class="radar-sweep"></div>
+            <div class="radar-core"></div>
+          </div>
+
+          <div class="telemetry-stack">
+            <div class="telemetry-card">
+              <span class="telemetry-label">Fonte do dicionário</span>
+              <strong id="dictionary-source">Carregando dicionário...</strong>
+              <span id="dictionary-size">-</span>
+            </div>
+
+            <div class="telemetry-card telemetry-card-accent">
+              <span class="telemetry-label">Parâmetros do espaço de busca</span>
+              <strong id="dictionary-bits">-</strong>
+              <span id="dictionary-randomized">Ordem aleatória a cada inicialização.</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="setup-card hud-frame">
+        <div class="setup-copy">
+          <div class="section-head">
+            <p class="eyebrow">Disparo da Simulação</p>
+            <h2>Entrada da demonstração</h2>
+          </div>
+          <p>
+            O sistema aceita qualquer frase e exige apenas que a palavra-chave
+            pertença ao dicionário da língua portuguesa empacotado no projeto. Se a
+            palavra for válida, a aplicação a mapeia para sua posição embaralhada no
+            vetor de busca e inicia os dois canais de recuperação.
+          </p>
+
+          <div class="step-grid">
+            <article class="step-card">
+              <span class="step-index">01</span>
+              <strong>Validação lexical</strong>
+              <p>Confere se a palavra digitada existe no dicionário português interno.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-index">02</span>
+              <strong>Cifragem educacional</strong>
+              <p>A frase recebe uma cifra AES educacional indexada pela palavra.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-index">03</span>
+              <strong>Busca paralela</strong>
+              <p>Os painéis executam busca linear e Grover sobre o mesmo alvo cifrado.</p>
+            </article>
+            <article class="step-card">
+              <span class="step-index">04</span>
+              <strong>Conclusão automática</strong>
+              <p>O sistema confronta passos observados e confirma o ganho quadrático.</p>
+            </article>
+          </div>
+        </div>
+
+        <form id="demo-form" class="demo-form hud-subframe">
+          <div class="form-head">
+            <p class="panel-tag">Console de Entrada</p>
+            <h3>Injetar sinal para os dois algoritmos</h3>
+          </div>
+
+          <label>
+            <span>Frase</span>
+            <textarea
+              id="phrase"
+              name="phrase"
+              rows="4"
+              placeholder="Ex.: Grover encontra a chave mais rápido."
+              required
+            ></textarea>
+          </label>
+
+          <label>
+            <span>Palavra-chave</span>
+            <input
+              id="keyword"
+              name="keyword"
+              type="text"
+              placeholder="Ex.: casa"
+              autocomplete="off"
+              required
+            />
+          </label>
+
+          <div class="form-meta">
+            <span>Sem lista fixa de palavras</span>
+            <span>Validação pelo dicionário português</span>
+          </div>
+
+          <button id="run-button" class="primary-button" type="submit">Executar demonstração</button>
+          <p id="form-error" class="form-error" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section id="summary" class="summary-card hud-frame hidden">
+        <div class="summary-item">
+          <span class="summary-label">Frase cifrada</span>
+          <strong id="ciphertext-value">-</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Palavra original</span>
+          <strong id="secret-word-value">-</strong>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Chave binária</span>
+          <strong id="secret-bits-value">-</strong>
+        </div>
+      </section>
+
+      <section class="arena">
+        <article class="panel panel-linear hud-frame">
+          <div class="panel-topline">
+            <span>canal 01</span>
+            <span>varredura sequencial</span>
+          </div>
+          <div class="panel-heading">
+            <p class="panel-tag">Busca Linear</p>
+            <h2>Varredura clássica do espaço de chaves</h2>
+          </div>
+          <div class="metrics">
+            <div class="metric-box">
+              <span>Passos até o acerto</span>
+              <strong id="linear-steps">-</strong>
+            </div>
+            <div class="metric-box">
+              <span>Pior caso</span>
+              <strong id="linear-worst">-</strong>
+            </div>
+          </div>
+          <div id="linear-console" class="console" aria-live="polite"></div>
+          <div id="linear-result" class="result-card">
+            <h3>Resultado linear</h3>
+            <p>Aguardando execução.</p>
+          </div>
+        </article>
+
+        <article class="panel panel-grover hud-frame">
+          <div class="panel-topline">
+            <span>canal 02</span>
+            <span>amplificação quântica</span>
+          </div>
+          <div class="panel-heading">
+            <p class="panel-tag">Grover + Qiskit</p>
+            <h2>Amplificação quântica da chave correta</h2>
+          </div>
+          <div class="metrics">
+            <div class="metric-box">
+              <span>Iterações</span>
+              <strong id="grover-steps">-</strong>
+            </div>
+            <div class="metric-box">
+              <span>Probabilidade final</span>
+              <strong id="grover-probability">-</strong>
+            </div>
+          </div>
+          <div id="grover-console" class="console" aria-live="polite"></div>
+          <div id="grover-result" class="result-card">
+            <h3>Resultado Grover</h3>
+            <p>Aguardando execução.</p>
+          </div>
+        </article>
+      </section>
+
+      <section id="comparison-card" class="comparison-card hud-frame hidden">
+        <div class="comparison-header">
+          <div>
+            <p class="eyebrow">Diagnóstico final</p>
+            <h2 id="comparison-title">Comparação pronta</h2>
+            <p id="comparison-summary"></p>
+            <p id="comparison-message" class="comparison-message"></p>
+          </div>
+          <div class="comparison-signal">
+            <span>Q-Scan</span>
+            <strong>Grover</strong>
+          </div>
+        </div>
+
+        <div class="comparison-grid">
+          <div>
+            <span>Espaço de busca</span>
+            <strong id="comparison-keyspace">-</strong>
+          </div>
+          <div>
+            <span>sqrt(N)</span>
+            <strong id="comparison-sqrt">-</strong>
+          </div>
+          <div>
+            <span>Razão observada</span>
+            <strong id="comparison-observed">-</strong>
+          </div>
+          <div>
+            <span>Razão no espaço completo</span>
+            <strong id="comparison-full">-</strong>
+          </div>
+        </div>
+
+        <pre id="circuit-diagram" class="circuit-box"></pre>
+      </section>
+    </div>
+
+    <script src="/static/app.js?v=20260321e"></script>
+  </body>
+</html>
